@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel — Assistência Técnica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #1C1E1F;
+    --surface: #24272A;
+    --surface-2: #2B2F32;
+    --line: #3A3E40;
+    --amber: #F2A93B;
+    --teal: #4FA8A0;
+    --red: #D9694F;
+    --text: #EDEAE2;
+    --muted: #92979A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0) 0 0/22px 22px,
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  header{
+    padding:28px 20px 18px;
+    border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:5;
+    background:rgba(28,30,31,0.92);
+    backdrop-filter:blur(6px);
+  }
+  .brand{
+    display:flex; align-items:baseline; gap:10px; max-width:920px; margin:0 auto;
+  }
+  .brand .tag{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--bg);
+    background:var(--amber); padding:2px 7px; border-radius:3px; font-weight:600;
+    letter-spacing:0.04em;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif; font-size:20px; margin:0; font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  main{max-width:920px; margin:0 auto; padding:22px 20px 80px;}
+
+  .tabs{
+    display:flex; gap:6px; margin:18px auto 22px; max-width:920px;
+    overflow-x:auto; padding-bottom:2px;
+  }
+  .tab{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted);
+    background:var(--surface); border:1px solid var(--line); padding:8px 13px;
+    border-radius:20px; white-space:nowrap; cursor:pointer; transition:all .15s ease;
+  }
+  .tab.active{ background:var(--amber); color:var(--bg); border-color:var(--amber); font-weight:600;}
+  .tab:hover:not(.active){border-color:var(--amber); color:var(--text);}
+  .count{opacity:0.65; margin-left:3px;}
+
+  .panel{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px;}
+  .panel + .panel{margin-top:18px;}
+
+  .form-title{
+    font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:600; margin:0 0 14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .form-title::before{content:"+"; color:var(--amber); font-size:18px; font-weight:700;}
+
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:560px){.grid{grid-template-columns:1fr;}}
+  label{font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; display:block; margin-bottom:5px; letter-spacing:0.02em;}
+  input, select, textarea{
+    width:100%; background:var(--surface-2); border:1px solid var(--line); color:var(--text);
+    padding:10px 11px; border-radius:8px; font-size:14px; font-family:'Inter',sans-serif;
+  }
+  input:focus, select:focus, textarea:focus{outline:none; border-color:var(--amber);}
+  textarea{resize:vertical; min-height:56px;}
+  .field{margin-bottom:12px;}
+  .field.full{grid-column:1/-1;}
+
+  .btn{
+    font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px;
+    background:var(--amber); color:var(--bg); border:none; padding:11px 18px;
+    border-radius:8px; cursor:pointer; letter-spacing:0.01em;
+  }
+  .btn:hover{filter:brightness(1.08);}
+  .btn-ghost{
+    background:transparent; color:var(--muted); border:1px solid var(--line);
+  }
+  .btn-ghost:hover{color:var(--text); border-color:var(--amber);}
+
+  .list{margin-top:20px; display:flex; flex-direction:column; gap:12px;}
+  .ticket{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-left:4px solid var(--status-color, var(--amber));
+    border-radius:10px;
+    padding:16px 16px 14px 18px;
+  }
+  .ticket-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .cliente{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15.5px;}
+  .fone{color:var(--muted); font-size:12.5px; font-family:'JetBrains Mono',monospace; margin-top:2px;}
+  .status-badge{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:600;
+    padding:4px 9px; border-radius:20px; white-space:nowrap; letter-spacing:0.03em;
+    color:var(--bg); background:var(--status-color, var(--amber));
+  }
+  .problema{margin:10px 0 12px; font-size:13.5px; color:#D6D3CA; line-height:1.5;}
+  .ticket-foot{
+    display:flex; justify-content:space-between; align-items:center;
+    border-top:1px dashed var(--line); padding-top:10px; margin-top:4px;
+  }
+  .valor{font-family:'JetBrains Mono',monospace; font-weight:600; font-size:14px; color:var(--teal);}
+  .data{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted);}
+  .actions{display:flex; gap:8px; align-items:center;}
+  .actions select{width:auto; padding:6px 8px; font-size:12px;}
+  .del{background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px; line-height:1; padding:4px;}
+  .del:hover{color:var(--red);}
+
+  .empty{
+    text-align:center; padding:40px 20px; color:var(--muted); font-size:13.5px;
+  }
+  .empty .icon{font-size:26px; margin-bottom:8px; opacity:0.5;}
+
+  .soon{
+    text-align:center; padding:60px 20px; color:var(--muted);
+  }
+  .soon .icon{font-size:28px; margin-bottom:10px; color:var(--amber); opacity:0.8;}
+  .soon h3{font-family:'Space Grotesk',sans-serif; color:var(--text); margin:0 0 6px; font-size:16px;}
+  .soon p{font-size:13px; max-width:340px; margin:0 auto; line-height:1.6;}
+
+  ::-webkit-scrollbar{height:6px; width:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="tag">OS</span>
+    <h1>Painel de Atendimentos</h1>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" id="mainTabs">
+    <div class="tab active" data-view="atendimentos">Atendimentos</div>
+    <div class="tab" data-view="financeiro">Financeiro</div>
+    <div class="tab" data-view="agenda">Agenda</div>
+    <div class="tab" data-view="estudos">Estudos</div>
+  </div>
+
+  <div id="view-atendimentos">
+    <div class="panel">
+      <div class="form-title">Nova ordem de serviço</div>
+      <form id="osForm">
+        <div class="grid">
+          <div class="field">
+            <label>Cliente</label>
+            <input type="text" id="f_cliente" required placeholder="Nome do cliente">
+          </div>
+          <div class="field">
+            <label>Telefone</label>
+            <input type="text" id="f_fone" placeholder="(00) 00000-0000">
+          </div>
+        </div>
+        <div class="field full">
+          <label>Problema relatado</label>
+          <textarea id="f_problema" placeholder="Ex: notebook não liga, tela azul, lentidão..."></textarea>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label>Status</label>
+            <select id="f_status">
+              <option value="diagnostico">Diagnóstico</option>
+              <option value="orcamento">Orçamento enviado</option>
+              <option value="aprovado">Aprovado / em execução</option>
+              <option value="concluido">Concluído</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Valor (R$)</label>
+            <input type="number" id="f_valor" step="0.01" placeholder="0,00">
+          </div>
+        </div>
+        <button type="submit" class="btn">Registrar atendimento</button>
+      </form>
+    </div>
+
+    <div class="tabs" id="statusFilters">
+      <div class="tab active" data-status="todos">Todos <span class="count" id="c_todos">0</span></div>
+      <div class="tab" data-status="diagnostico">Diagnóstico <span class="count" id="c_diagnostico">0</span></div>
+      <div class="tab" data-status="orcamento">Orçamento <span class="count" id="c_orcamento">0</span></div>
+      <div class="tab" data-status="aprovado">Em execução <span class="count" id="c_aprovado">0</span></div>
+      <div class="tab" data-status="concluido">Concluído <span class="count" id="c_concluido">0</span></div>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+
+  <div id="view-financeiro" style="display:none">
+    <div class="soon">
+      <div class="icon">$</div>
+      <h3>Financeiro — em construção</h3>
+      <p>Próxima etapa: controle de entradas, notas fiscais e fechamento mensal, puxando os valores já registrados nos atendimentos.</p>
+    </div>
+  </div>
+  <div id="view-agenda" style="display:none">
+    <div class="soon">
+      <div class="icon">▤</div>
+      <h3>Agenda — em construção</h3>
+      <p>Próxima etapa: visitas marcadas por dia, com endereço e horário de cada atendimento.</p>
+    </div>
+  </div>
+  <div id="view-estudos" style="display:none">
+    <div class="soon">
+      <div class="icon">▦</div>
+      <h3>Estudos — em construção</h3>
+      <p>Próxima etapa: lista de temas de finanças e empreendedorismo com progresso de estudo.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const STATUS_META = {
+  diagnostico: {label:'Diagnóstico', color:'#F2A93B'},
+  orcamento:   {label:'Orçamento',   color:'#8E8DE0'},
+  aprovado:    {label:'Em execução', color:'#4FA8A0'},
+  concluido:   {label:'Concluído',   color:'#6FBF73'},
+};
+
+const STORAGE_KEY = 'os_atendimentos_v1';
+let ordens = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let currentStatusFilter = 'todos';
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(ordens)); }
+
+function formatMoney(v){
+  return (Number(v)||0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+}
+function formatDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit', year:'2-digit'}) + ' ' +
+         d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+}
+
+function render(){
+  const counts = {todos: ordens.length, diagnostico:0, orcamento:0, aprovado:0, concluido:0};
+  ordens.forEach(o => counts[o.status] = (counts[o.status]||0) + 1);
+  Object.keys(counts).forEach(k => {
+    const el = document.getElementById('c_'+k);
+    if(el) el.textContent = counts[k];
+  });
+
+  const list = document.getElementById('list');
+  const filtered = ordens
+    .filter(o => currentStatusFilter === 'todos' || o.status === currentStatusFilter)
+    .sort((a,b) => new Date(b.data) - new Date(a.data));
+
+  if(filtered.length === 0){
+    list.innerHTML = `<div class="empty"><div class="icon">◌</div>Nenhum atendimento aqui ainda.</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(o => {
+    const meta = STATUS_META[o.status];
+    return `
+    <div class="ticket" style="--status-color:${meta.color}">
+      <div class="ticket-top">
+        <div>
+          <div class="cliente">${escapeHtml(o.cliente)}</div>
+          ${o.fone ? `<div class="fone">${escapeHtml(o.fone)}</div>` : ''}
+        </div>
+        <span class="status-badge">${meta.label}</span>
+      </div>
+      ${o.problema ? `<div class="problema">${escapeHtml(o.problema)}</div>` : ''}
+      <div class="ticket-foot">
+        <div>
+          <div class="valor">${formatMoney(o.valor)}</div>
+          <div class="data">${formatDate(o.data)}</div>
+        </div>
+        <div class="actions">
+          <select onchange="updateStatus('${o.id}', this.value)">
+            ${Object.entries(STATUS_META).map(([k,v]) => `<option value="${k}" ${k===o.status?'selected':''}>${v.label}</option>`).join('')}
+          </select>
+          <button class="del" onclick="removeOrdem('${o.id}')" title="Excluir">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+function updateStatus(id, status){
+  const o = ordens.find(x => x.id === id);
+  if(o){ o.status = status; save(); render(); }
+}
+function removeOrdem(id){
+  if(!confirm('Excluir este atendimento?')) return;
+  ordens = ordens.filter(o => o.id !== id);
+  save(); render();
+}
+
+document.getElementById('osForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  ordens.push({
+    id: 'os_' + Date.now(),
+    cliente: document.getElementById('f_cliente').value.trim(),
+    fone: document.getElementById('f_fone').value.trim(),
+    problema: document.getElementById('f_problema').value.trim(),
+    status: document.getElementById('f_status').value,
+    valor: parseFloat(document.getElementById('f_valor').value) || 0,
+    data: new Date().toISOString(),
+  });
+  save();
+  this.reset();
+  document.getElementById('f_status').value = 'diagnostico';
+  render();
+});
+
+document.getElementById('statusFilters').addEventListener('click', function(e){
+  const tab = e.target.closest('.tab');
+  if(!tab) return;
+  [...this.children].forEach(c => c.classList.remove('active'));
+  tab.classList.add('active');
+  currentStatusFilter = tab.dataset.status;
+  render();
+});
+
+document.getElementById('mainTabs').addEventListener('click', function(e){
+  const tab = e.target.closest('.tab');
+  if(!tab) return;
+  [...this.children].forEach(c => c.classList.remove('active'));
+  tab.classList.add('active');
+  const view = tab.dataset.view;
+  ['atendimentos','financeiro','agenda','estudos'].forEach(v => {
+    document.getElementById('view-'+v).style.display = (v === view) ? 'block' : 'none';
+  });
+});
+
+render();
+</script>
+</body>
+</html>
